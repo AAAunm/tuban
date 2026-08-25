@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>图斑填报规则查询手册</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f0f2f5;color:#333;font-size:15px;line-height:1.6}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+/* Hero */
+.hero{background:linear-gradient(135deg,#1a5276 0%,#2980b9 100%);color:#fff;padding:40px 20px 50px;border-radius:0 0 30px 30px}
+.hero-platform{font-size:14px;opacity:.85;margin-bottom:8px}
+.hero-title{font-size:26px;font-weight:bold;margin-bottom:10px}
+.hero-desc{font-size:14px;opacity:.9;line-height:1.7}
+/* Section */
+.section{background:#fff;margin:12px;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.section-title{font-size:18px;font-weight:bold;color:#1a5276;border-left:4px solid #2980b9;padding-left:10px;margin-bottom:14px}
+/* Nav grid */
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nav-card{background:#f8f9fa;border-radius:10px;padding:20px 12px;text-align:center;cursor:pointer;transition:transform .15s}
+.nav-card:active{transform:scale(.96)}
+.nav-icon{font-size:32px;margin-bottom:6px}
+.nav-label{font-size:15px;font-weight:bold;color:#333;margin-bottom:2px}
+.nav-sub{font-size:12px;color:#999}
+/* Field card */
+.field-card{display:flex;align-items:center;background:linear-gradient(135deg,#e67e22,#f39c12);border-radius:12px;padding:20px;color:#fff;cursor:pointer}
+.field-icon{font-size:36px;margin-right:14px}
+.field-info{flex:1}
+.field-label{font-size:18px;font-weight:bold}
+.field-sub{font-size:13px;opacity:.9}
+.field-arrow{font-size:28px;opacity:.7}
+/* Cards */
+.card{background:#f8f9fa;border-radius:8px;padding:14px;margin-bottom:10px}
+.card-title{font-size:15px;font-weight:bold;color:#1a5276;margin-bottom:6px}
+.card-desc{font-size:13px;color:#666;line-height:1.7}
+.contact-card{background:linear-gradient(135deg,#1a5276,#2980b9);border-radius:10px;padding:18px;text-align:center;color:#fff;cursor:pointer;margin-top:8px}
+.contact-phone{font-size:22px;font-weight:bold;letter-spacing:1px}
+.contact-wechat{font-size:13px;opacity:.85;margin-top:4px}
+/* Detail hero */
+.detail-hero{background:linear-gradient(135deg,#1a5276,#2980b9);color:#fff;padding:30px 20px}
+.detail-hero-title{font-size:22px;font-weight:bold;margin-bottom:6px}
+.detail-hero-desc{font-size:13px;opacity:.9}
+.back-btn{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.2);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;z-index:10}
+/* Rule cards */
+.rule-card{background:#f8f9fa;border-radius:8px;padding:14px;margin-bottom:10px}
+.rule-header{display:flex;align-items:center;margin-bottom:8px}
+.rule-num{background:#2980b9;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;margin-right:10px}
+.rule-name{font-size:16px;font-weight:bold;color:#1a5276}
+.rule-desc{font-size:14px;color:#333;margin-bottom:6px}
+.rule-quote{font-size:13px;color:#666;background:#fff;padding:8px 10px;border-radius:6px;border-left:3px solid #f39c12}
+.summary-box{background:#fff8e1;border-radius:8px;padding:14px;margin-top:12px}
+.summary-title{font-size:15px;font-weight:bold;color:#e67e22;margin-bottom:6px}
+.summary-text{font-size:13px;color:#666;line-height:1.8}
+/* Tabs */
+.tabs{display:flex;background:#f0f2f5;border-radius:8px;padding:4px;margin-bottom:14px}
+.tab-item{flex:1;text-align:center;padding:8px;font-size:13px;color:#666;border-radius:6px;cursor:pointer}
+.tab-item.active{background:#fff;color:#1a5276;font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+/* Info items */
+.info-group{margin-bottom:14px}
+.info-group-title{font-size:15px;font-weight:bold;color:#1a5276;background:#eaf2f8;padding:8px 12px;border-radius:6px;margin-bottom:8px;cursor:pointer}
+.info-item{background:#f8f9fa;border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.info-item-label{font-size:13px;color:#999;margin-bottom:2px}
+.info-item-value{font-size:14px;color:#333}
+.info-item-req{font-size:12px;color:#666;margin-top:4px;white-space:pre-line;background:#fff;padding:6px 8px;border-radius:4px}
+/* Def list */
+.def-item{background:#f8f9fa;border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.def-name{font-size:14px;font-weight:bold;color:#1a5276}
+.def-cat{font-size:11px;color:#fff;background:#27ae60;padding:1px 6px;border-radius:3px;margin-left:6px}
+.def-cat.build{background:#e67e22}
+.def-cat.unused{background:#95a5a6}
+.def-text{font-size:13px;color:#555;margin-top:4px;line-height:1.7}
+/* Requirement */
+.req-item{background:#f8f9fa;border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.req-status{font-size:14px;font-weight:bold;color:#1a5276;margin-bottom:4px}
+.req-flow{font-size:13px;color:#555;line-height:1.7}
+/* Problem */
+.prob-section{margin-bottom:16px}
+.prob-section-title{font-size:15px;font-weight:bold;color:#c0392b;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #eee}
+.prob-item{background:#fdf2f2;border-radius:6px;padding:10px 12px;margin-bottom:6px}
+.prob-name{font-size:14px;font-weight:bold;color:#c0392b}
+.prob-desc{font-size:12px;color:#777;margin-top:2px}
+.prob-fix{font-size:12px;color:#27ae60;margin-top:4px;background:#eafaf1;padding:6px 8px;border-radius:4px}
+/* Collapse */
+.collapse-header{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8f9fa;border-radius:6px;margin-bottom:6px;cursor:pointer}
+.collapse-title{font-size:14px;font-weight:bold;color:#333}
+.collapse-arrow{font-size:12px;color:#999;transition:transform .2s}
+.collapse-arrow.open{transform:rotate(180deg)}
+.collapse-body{display:none;padding:10px 12px;font-size:13px;color:#555;line-height:2}
+.collapse-body.show{display:block}
+.collapse-body text{display:block}
+/* Camera */
+.form-label{font-size:14px;font-weight:bold;color:#333;margin-bottom:8px}
+.form-input{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;font-size:16px;text-align:center;margin-bottom:12px}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:10px;color:#fff}
+.btn-primary{background:linear-gradient(135deg,#1a5276,#2980b9)}
+.btn-outline{background:#f0f2f5;color:#333}
+.btn-zip{background:linear-gradient(135deg,#27ae60,#2ecc71)}
+.btn-send{background:linear-gradient(135deg,#e67e22,#f39c12)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.recent-section{margin-top:12px}
+.recent-title{font-size:13px;color:#999;margin-bottom:8px}
+.recent-tags{display:flex;flex-wrap:wrap;gap:8px}
+.recent-tag{background:#eaf2f8;color:#2980b9;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.photo-grid-item{position:relative}
+.photo-grid-thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer}
+.photo-grid-name{font-size:11px;color:#666;text-align:center;margin-top:2px;word-break:break-all}
+.photo-grid-actions{display:flex;gap:4px;margin-top:4px}
+.grid-action{flex:1;text-align:center;font-size:11px;padding:3px;border-radius:4px;cursor:pointer}
+.grid-action.save{background:#eaf2f8;color:#2980b9}
+.grid-action.del{background:#fdf2f2;color:#c0392b}
+.empty-tip{text-align:center;color:#999;font-size:13px;padding:30px 0}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.clear-btn{font-size:13px;color:#c0392b;cursor:pointer}
+/* QR */
+.qrcode-section{text-align:center;padding:10px 0}
+.qrcode-img{width:180px;height:180px;border-radius:8px;border:1px solid #eee}
+.qrcode-main-tip{font-size:15px;color:#1a5276;font-weight:bold;margin-top:12px}
+.qrcode-tip{font-size:13px;color:#666;margin-top:6px}
+.qrcode-copy{font-size:13px;color:#2980b9;margin-top:8px;cursor:pointer;text-decoration:underline}
+.footer-tip{text-align:center;color:#bbb;font-size:12px;padding:20px}
+/* Toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:9999;display:none}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-platform">河南省农村集体三资监管大数据平台</div>
+    <div class="hero-title">图斑填报规则查询手册</div>
+    <div class="hero-desc">为基层工作人员（内业/外业）提供图斑分割规则、地类现状定义、使用状态定义与填报技巧的随时查阅工具。</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">专业图斑填报服务</div>
+    <div class="card"><div class="card-title">外业：全国可飞，无人机拍照包上传</div><div class="card-desc">配备专业无人机团队，全国范围可飞，按平台要求拍摄现场照片，整理打包上传。</div></div>
+    <div class="card"><div class="card-title">内业：生成平台所需证明材料包上传</div><div class="card-desc">根据图斑使用状态和地类现状，自动匹配并生成平台所需的证明材料，整理打包上传。</div></div>
+    <div class="card"><div class="card-title">导出各种所需图斑KML（导入奥维地图使用）</div><div class="card-desc">支持导出多种格式的图斑KML文件，可直接导入奥维地图使用，方便外业定位和导航。</div></div>
+    <div class="contact-card" onclick="callPhone()"><div class="contact-phone">18838583336</div><div class="contact-wechat">微信同号 · 点击拨打</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">查询工具</div>
+    <div class="nav-grid">
+      <div class="nav-card" onclick="goPage('divide')"><div class="nav-icon">✂️</div><div class="nav-label">分割图斑</div><div class="nav-sub">规则要点</div></div>
+      <div class="nav-card" onclick="goPage('info')"><div class="nav-icon">📋</div><div class="nav-label">基础填报</div><div class="nav-sub">16种+地类+状态</div></div>
+      <div class="nav-card" onclick="goPage('requirement')"><div class="nav-icon">📎</div><div class="nav-label">上传要件</div><div class="nav-sub">18种规则</div></div>
+      <div class="nav-card" onclick="goPage('problem')"><div class="nav-icon">⚠️</div><div class="nav-label">问题规则</div><div class="nav-sub">整改流程</div></div>
+      <div class="nav-card" onclick="goPage('material')"><div class="nav-icon">📦</div><div class="nav-label">准备材料</div><div class="nav-sub">填报清单</div></div>
+      <div class="nav-card" onclick="goPage('field')"><div class="nav-icon">📖</div><div class="nav-label">拍照规范</div><div class="nav-sub">外业流程</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">外业工具</div>
+    <div class="field-card" onclick="goPage('camera')">
+      <div class="field-icon">📸</div>
+      <div class="field-info"><div class="field-label">材料拍照</div><div class="field-sub">编号命名 · 打包下载</div></div>
+      <div class="field-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">联系我们</div>
+    <div class="qrcode-section">
+      <img class="qrcode-img" src="https://aka.doubaocdn.com/s/SpVIVsXqI1" alt="微信二维码" onclick="previewQR()">
+      <div class="qrcode-main-tip">长按识别二维码，添加微信好友</div>
+      <div class="qrcode-tip">手机号/微信：18838583336（微信同号）</div>
+      <div class="qrcode-copy" onclick="copyWechat()">点击复制微信号</div>
+    </div>
+  </div>
+  <div class="footer-tip">© 2026 图斑填报规则查询手册 · 专业图斑填报服务</div>
+</div>
+
+<!-- 分割图斑 -->
+<div id="page-divide" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">✂️ 分割图斑</div><div class="detail-hero-desc">合理分割好图斑是后期不返工的基础工作，万丈高楼平地起，基础一定要做好。</div></div>
+  <div class="section">
+    <div class="section-title">规则要点</div>
+    <div class="rule-card"><div class="rule-header"><div class="rule-num">1</div><div class="rule-name">公私分离</div></div><div class="rule-desc">村集体资源必须和个人资源分割。</div><div class="rule-quote">宅基地属于个人，房前屋后道路属于村集体——必须分割，以此类推。</div></div>
+    <div class="rule-card"><div class="rule-header"><div class="rule-num">2</div><div class="rule-name">属性分离</div></div><div class="rule-desc">属性不同的必须要分离。</div><div class="rule-quote">道路与耕地在一块图斑需要分离，园地与林地在一块图斑上必须分割，以此类推。</div></div>
+    <div class="rule-card"><div class="rule-header"><div class="rule-num">3</div><div class="rule-name">对外发包</div></div><div class="rule-desc">村集体对外发包需分离。</div><div class="rule-quote">一个工业园区对外出租一部分，需要把对外发包的切割，切割的面积需要与合同一致，因为后续牵扯到合同录入。</div></div>
+    <div class="summary-box"><div class="summary-title">💡 小结</div><div class="summary-text">此项工作无捷径可走，第三方只能指导，无法上手参与，耐心分割，做好分割是后续一切工作的基础，避免返工，效率第一。注意：若已填报地块信息再分割，分割后不保留属性，建议先分割后填报信息。</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">分割操作技巧</div>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">分割方式选择</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>• 线分割：沿地物边界画线，需贯穿整个地块</text><text>• 面分割：绘制闭合区域进行分割</text><text>• 分割线应沿明显地物（道路、沟渠、田埂等）走向</text></div>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">分割注意事项</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>• 同一图斑内不得存在两种及以上地类或使用状态</text><text>• 分割后图斑面积不宜过小，建议不小于1亩</text><text>• 分割完成后及时保存，避免数据丢失</text><text>• 已填报地块再分割不保留属性，建议先分割后填报</text></div>
+  </div>
+</div>
+
+<!-- 基础填报 -->
+<div id="page-info" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">📋 基础信息填报</div><div class="detail-hero-desc">16种常见情况 · 18种地类现状 · 18种使用状态</div></div>
+  <div class="section">
+    <div class="tabs">
+      <div class="tab-item active" onclick="switchTab(this,'tab-info')">16种情况</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-land')">地类现状</div>
+      <div class="tab-item" onclick="switchTab(this,'tab-usage')">使用状态</div>
+    </div>
+    <div id="tab-info" class="tab-content active"></div>
+    <div id="tab-land" class="tab-content"></div>
+    <div id="tab-usage" class="tab-content"></div>
+  </div>
+</div>
+
+<!-- 上传要件 -->
+<div id="page-requirement" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">📎 上传要件规则</div><div class="detail-hero-desc">18种使用状态对应的上传要件要求</div></div>
+  <div class="section" id="req-list"></div>
+</div>
+
+<!-- 问题规则 -->
+<div id="page-problem" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">⚠️ 问题规则与整改</div><div class="detail-hero-desc">使用不规范 · 程序不规范 · 填报不规范</div></div>
+  <div class="section" id="prob-list"></div>
+</div>
+
+<!-- 准备材料 -->
+<div id="page-material" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">📦 填报准备材料</div><div class="detail-hero-desc">填报前需准备的5类证明材料</div></div>
+  <div class="section" id="mat-list"></div>
+</div>
+
+<!-- 拍照规范 -->
+<div id="page-field" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">📷 外业拍照规范与流程</div><div class="detail-hero-desc">负责给需要上传照片的图斑拍摄现场照片</div></div>
+  <div class="section">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">【拍照前准备】</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>• 检查无人机/相机电量和存储空间</text><text>• 确认GPS定位正常，水印功能已开启</text><text>• 携带图斑清单和KML文件，导入奥维地图导航</text><text>• 提前规划飞行/行走路线，提高效率</text></div>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">【拍照规范】</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>• 每个图斑至少3张：远景（整体）、中景（使用状态）、近景（细节）</text><text>• 照片必须包含水印：时间、经纬度、海拔、拍摄人</text><text>• 无人机拍摄高度建议50-100米，确保图斑完整入镜</text><text>• 地面拍摄应选择明显参照物，确保可辨识位置</text><text>• 避免逆光、阴影遮挡、镜头模糊</text></div>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">【安全注意事项】</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>• 无人机飞行需遵守空域管理规定，禁飞区不得飞行</text><text>• 飞行前观察周边环境，避开高压线、建筑物、人群</text><text>• 野外作业注意防晒、防蚊虫、防蛇虫</text><text>• 复杂地形作业建议两人同行，确保安全</text></div>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><div class="collapse-title">【KML导出与奥维地图导入】</div><div class="collapse-arrow">▼</div></div>
+    <div class="collapse-body"><text>1. 从三资平台或GIS软件中导出图斑边界为KML格式</text><text>2. 导出时选择WGS84坐标系（奥维地图默认坐标系）</text><text>3. 将KML文件通过微信发送到手机（发送"文件"方式）</text><text>4. 在微信中点击KML文件，选择"用其他应用打开"</text><text>5. 选择"奥维互动地图"打开，自动导入并显示图斑边界</text></div>
+  </div>
+</div>
+
+<!-- 材料拍照 -->
+<div id="page-camera" class="page">
+  <button class="back-btn" onclick="goPage('home')">‹</button>
+  <div class="detail-hero"><div class="detail-hero-title">📸 证明材料快速拍照</div><div class="detail-hero-desc">输入编号→拍照→原图保存→打包zip下载</div></div>
+  <div class="section">
+    <div class="form-label">材料编号</div>
+    <input id="cam-input" class="form-input" placeholder="输入编号，如 410101001" type="text">
+    <button class="btn btn-primary" onclick="takePhoto()">📷 拍照保存</button>
+    <input type="file" id="cam-file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(event)">
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="chooseFromAlbum()">🖼️ 相册导入</button>
+      <button class="btn btn-outline" onclick="saveAllToAlbum()">💾 全部下载</button>
+    </div>
+    <input type="file" id="album-file" accept="image/*" multiple style="display:none" onchange="onAlbumSelected(event)">
+    <button class="btn btn-zip" onclick="packageZip()">📦 打包成zip下载</button>
+    <div class="recent-section" id="recent-section" style="display:none">
+      <div class="recent-title">最近使用</div>
+      <div class="recent-tags" id="recent-tags"></div>
+    </div>
+  </div>
+  <div class="section" id="photo-section" style="display:none">
+    <div class="section-header"><div class="section-title" style="margin-bottom:0">已拍照片（<span id="photo-count">0</span>张）</div><span class="clear-btn" onclick="clearAll()">清空</span></div>
+    <div class="photo-grid" id="photo-grid"></div>
+  </div>
+  <div class="empty-tip" id="empty-tip">输入编号后点拍照，照片以编号命名原图保存；打包后下载到电脑解压即按编号命名</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== 数据 =====
+const landTypeDefs = [
+  {id:1,name:'耕地',category:'农用地',def:'自然土壤发育形成的，能够种植农作物的土地，并具备可供农作物生长、发育、成熟的自然环境。'},
+  {id:2,name:'园地',category:'农用地',def:'种植以采集果、叶为主的集约经营的多年生木本和草本植物，覆盖度在0.5以上的或每亩株数大于合理株数70%以上的土地，包括用于育苗的土地。注意：苗圃是固定的林木育苗地，属于林地而非园地。'},
+  {id:3,name:'林地',category:'农用地',def:'生长乔木、竹类、灌木、沿海红树林的土地，不包括居民绿化用地，以及铁路、公路、河流沟渠的护路、护草林。'},
+  {id:4,name:'草地',category:'农用地',def:'生长草本植物为主的土地。不包括沼泽草地，包括天然牧草地、人工牧草地和其他草地。'},
+  {id:5,name:'农田水利设施用地（沟渠）',category:'农用地',def:'人工修建，用于引、排、灌的渠道，包括渠槽、渠堤、护堤林及小型泵站。'},
+  {id:6,name:'养殖水面（坑塘水面）',category:'农用地',def:'人工开挖或天然形成的专门用于水产养殖的坑塘水面及相应附属设施用地。'},
+  {id:7,name:'其他农用地',category:'农用地',def:'其他用于农业生产的种植作物用地、养殖用地及其他农用地。'},
+  {id:8,name:'田埂地边地',category:'农用地',def:'耕地旁边能走人的土路（不是真正意义上的道路）。'},
+  {id:9,name:'工矿仓储用地',category:'建设用地',def:'1.工业用地：独立设置的工厂、车间、手工业作坊、建筑安装的生产场地、排渣（灰）场地等用地。2.采矿用地：采矿、采石、采沙、盐田、砖瓦窑等地面生产用地及尾矿堆放地。'},
+  {id:10,name:'商服用地',category:'建设用地',def:'主要用于商业和服务业，包括批发零售、住宿餐饮、商务金融等用途。包括商场、商店、超市、各类批发市场、加油站、写字楼、宾馆、酒店、饭店、旅馆、招待所、度假村、餐厅、酒吧等。'},
+  {id:11,name:'宅基地',category:'建设用地',def:'村民用于建造住宅及其附属设施的集体建设用地，包括住房、附属用房和庭院等用地。'},
+  {id:12,name:'公共管理与公共服务用地',category:'建设用地',def:'用于党政机关、社会团体、科教文卫、体育设施、公用设施及公园绿地等，以提供公共服务为主要功能的非营利性土地。'},
+  {id:13,name:'交通运输用地和水工建筑用地',category:'建设用地',def:'用于铁路、公路、机场、港口、码头、管道运输、城市公共交通等各类交通基础设施建设的土地，及被用于修建水库、灌溉渠、防洪堤等的水工建筑用地。'},
+  {id:14,name:'其他建设用地',category:'建设用地',def:'其他建设用地。'},
+  {id:15,name:'城镇住宅用地',category:'建设用地',def:'依法取得国有土地使用权、用于建设城镇居民住宅的用地，不包括农村宅基地及集体经营性建设用地。'},
+  {id:16,name:'未利用地',category:'未利用地',def:'农用地、建设用地以外的土地。'},
+  {id:17,name:'未利用的四荒地',category:'未利用地',def:'现在无人耕种的荒山荒地荒沟荒丘，未来可发包耕种。'},
+  {id:18,name:'未利用的滩涂',category:'未利用地',def:'海滩、河滩和湖滩的总称。'}
+];
+const usageStatusDefs = [
+  {id:1,name:'对外发包',right:'集体',asset:'出租',def:'村上发包出去的地，需附带合同、收据、村民代表大会等要件。'},
+  {id:2,name:'不规范使用',right:'集体',asset:'其他',def:'用于登记开荒地、原土地使用范围外继续开垦的周边土地。'},
+  {id:3,name:'征收',right:'国有',asset:'',def:'土地被征收变成国有的土地。'},
+  {id:4,name:'抵顶地',right:'个人',asset:'自用',def:'因耕地质量差异，存在三亩孬地顶一亩好地。'},
+  {id:5,name:'闲置',right:'集体',asset:'闲置',def:'无人使用的土地。'},
+  {id:6,name:'外部（内部）飞地',right:'',asset:'',def:'非本村所管辖土地。选择非本村管辖后，再对应选择是哪种具体的使用状态。'},
+  {id:7,name:'村民自留菜地',right:'个人',asset:'自用',def:'房前屋后村集体分的菜地。'},
+  {id:8,name:'自用经营性',right:'集体',asset:'自用',def:'村集体用于自主经营的土地。'},
+  {id:9,name:'自用公共性',right:'集体',asset:'自用',def:'村集体用于公共建设的土地。'},
+  {id:10,name:'争议待确权地',right:'个人',asset:'自用',def:'在土地承包经营权确权登记过程中，因权属归属、面积认定、四至界限等问题存在未解决争议，导致暂时无法完成确权登记的家庭承包地块。'},
+  {id:11,name:'村民自用',right:'个人',asset:'自用',def:'村内的宅基地的使用状态，其他地类不可填。'},
+  {id:12,name:'田间硬化路面',right:'集体',asset:'自用',def:'耕地中的路及田埂或田坎。'},
+  {id:13,name:'无争议未确权分地',right:'个人',asset:'自用',def:'1.因遗漏未确权的承包地；2.个人承包地因改变土地利用性质导致无法确权的地；3.村集体大面积流转/租赁个人承包地导致的无法确权的土地；4.个人买卖或换地导致的无法确权的土地。'},
+  {id:14,name:'延包后村集体再分地',right:'个人',asset:'自用',def:'村集体/小组在土地延包后，仍有剩余土地，按户及户内人数分给村民的土地。'},
+  {id:15,name:'已确权承包地',right:'个人',asset:'自用',def:'农村土地承包经营权已完成确权登记的土地。'},
+  {id:16,name:'对外投资',right:'集体',asset:'出租',def:'村集体以土地使用权入股或联营，和合作方共同经营、共担风险、共享收益。'},
+  {id:17,name:'其他经营方式',right:'集体',asset:'出租',def:'村集体将集体土地以其他经营方式经营的情况。'},
+  {id:18,name:'征占',right:'集体',asset:'其他',def:'土地被暂时征用，仍是集体土地的地。'}
+];
+const requirementRules = [
+  {id:1,status:'对外发包',flow:'填报基本信息+要件信息（①上传发包合同②会议纪要③现场水印照片④入账凭证）'},
+  {id:2,status:'不规范使用',flow:'填报基本信息'},
+  {id:3,status:'征用征占',flow:'填报基本信息+要件信息（征收征占批文或征收征占合同）'},
+  {id:4,status:'闲置',flow:'填报基本信息+要件信息（①现场水印照片②村级会议记录或证明文件）'},
+  {id:5,status:'外部（内部）飞地',flow:'填报基本信息+要件信息（飞地证明文件）'},
+  {id:6,status:'村民自留地（菜地）',flow:'填报基本信息+要件信息（①现场水印照片②会议纪要或证明文件）'},
+  {id:7,status:'抵顶地',flow:'填报基本信息+要件信息（分地台账照片或证明文件）'},
+  {id:8,status:'村集体自用-经营性',flow:'填报基本信息+要件信息（①会议纪要或证明文件②营业执照③现场水印照片）'},
+  {id:9,status:'村集体自用-公共性',flow:'填报基本信息+要件信息（现场水印照片）'},
+  {id:10,status:'争议待确权地',flow:'填报基本信息+要件信息（98年二轮承包分地台账（承包合同）或村委会证明）'},
+  {id:11,status:'村民自用',flow:'系统对应的地类为宅基地。填报基本信息+要件信息（会议纪要或证明文件）'},
+  {id:12,status:'田间硬化路面',flow:'系统对应的地类为田埂地边地。填报基本信息+要件信息（现场水印照片）'},
+  {id:13,status:'无争议未确权承包地',flow:'填报基本信息+要件信息（原始分地台账或原始承包合同或原始分地会议记录或村两委会议记录或证明材料）'},
+  {id:14,status:'延包后村集体再分地',flow:'填报基本信息+要件信息（①村委会会议纪要或证明材料②现场照片）'},
+  {id:15,status:'已确权承包地',flow:'填报基本信息+要件信息（确权证明材料）'},
+  {id:16,status:'对外投资',flow:'填报基本信息+要件信息（合同）'},
+  {id:17,status:'其他经营方式',flow:'填报基本信息+要件信息（合同/会议纪要/证明材料中三选一）'},
+  {id:18,status:'征占',flow:'填报基本信息+要件信息（合同/会议纪要/证明材料中三选一）'}
+];
+const prepareMaterials = [
+  {type:'土地承包合同',note:'村里发包和村民承包的土地交易合同'},
+  {type:'入账凭证',note:'村民承包土地所付款项的证明'},
+  {type:'会议纪要/村级会议记录',note:'村里针对土地所展开的会议决策记录'},
+  {type:'现场水印照片',note:'具有时间定位及经纬度的水印照片，或具有经纬度位置属性信息的现场照片（拍摄时需打开手机定位，传输过程中不能通过微信发送图片，需通过U盘传输到电脑上传）'},
+  {type:'现场公示照片',note:'文件经过村里公示，展示在公示栏的照片（文件需证明照片已在公示栏内）'}
+];
+const problemRules = {
+  useProblems:[
+    {name:'不规范使用',desc:'使用状态为不规范使用。',fix:'重新发包（上传对应手续）或土地收回（上传会议记录）。'},
+    {name:'拖欠承包费',desc:'使用状态"对外发包"下，无合同及分期付款收据不全。',fix:'1.补缴收据 2.补缴合同 3.其他情况可填写特殊说明，并上传要件'},
+    {name:'超期发包',desc:'使用状态"对外发包"下，合同签的年限超出规定年限。',fix:'超期配置年限已默认，平台中筛选超期发包地块，进行整改。'},
+    {name:'低价发包',desc:'使用状态"对外发包"下，合同签订每亩均价低于各村配置的价格。',fix:'各村自行配置，平台筛选超低价发包地块，进行整改。或填写特殊说明。'},
+    {name:'超合同规定面积',desc:'使用状态"对外发包"下，图上面积大于合同签订面积。',fix:'平台筛选超合同规定面积地块，进行整改。'}
+  ],
+  procedureProblems:[
+    {name:'未履行民主议定程序',desc:'使用状态"对外发包"下，未上传民主议定程序。',fix:'上传民主议定程序，否则无法通过。'},
+    {name:'未签订书面合同',desc:'使用状态"对外发包"下，未签订发包合同。',fix:'需重新补传或土地回收，并上传对应文件。'},
+    {name:'征收征占土地无要件',desc:'使用状态"征收"下，未上传合同和征收批文。',fix:'上传合同或征收批文，否则无法通过。'}
+  ],
+  fillProblems:[
+    {name:'闲置地填报不规范',desc:'使用状态"闲置"下，填报不规范。',fix:'填写具体闲置地名称，上传村级会议记录或村级证明文件和现场照片，否则无法通过。'},
+    {name:'对外发包无现场照片',desc:'使用状态"对外发包"下，无现场照片。',fix:'上传现场带有定位信息的现场照片或有水印的现场照片。'},
+    {name:'飞地无要件',desc:'使用状态"飞地情况"下，没有相关要件。',fix:'上传飞地证明文件。'},
+    {name:'村集体自用-公共性无要件',desc:'使用状态"村集体自用-公共性"下，无照片。',fix:'上传现场带有定位信息的现场照片或有水印的现场照片，否则无法通过。'},
+    {name:'村集体自用-经营性无要件',desc:'使用状态"村集体自用-经营性"下，无照片。',fix:'上传会议纪要或证明文件和现场照片，否则无法通过。'},
+    {name:'村民自留地无要件',desc:'使用状态"村民自留菜地"下，无要件。',fix:'上传会议纪要或证明文件和现场照片，否则无法通过。'},
+    {name:'抵顶地无要件',desc:'使用状态"抵顶地"下，无照片。',fix:'上传分地台账照片，否则无法通过。'},
+    {name:'争议待确权地无要件',desc:'使用状态"争议待确权地"下，无相关文件。',fix:'上传98分地台账照片或村委会证明，否则无法通过。'},
+    {name:'村民自用无要件',desc:'使用状态"村民自用"下，无相关文件。',fix:'上传现场照片和民主议定程序或证明文件，否则无法通过。'},
+    {name:'田间硬化路面无要件',desc:'使用状态"田间硬化路面"下，无现场照片。',fix:'上传现场照片，否则无法通过。'},
+    {name:'无争议未确权承包地无要件',desc:'使用状态"无争议未确权承包地"下，无相关文件。',fix:'上传原始分地台账或原始承包合同或原始分地会议记录或村两委会议记录或证明材料，否则无法通过。'},
+    {name:'延包后村集体再分地无要件',desc:'使用状态"延包后村集体再分地"下，无相关文件。',fix:'上传村委会会议纪要或证明材料和现场照片，否则无法通过。'},
+    {name:'已确权承包地无要件',desc:'使用状态"已确权承包地"下，无相关文件。',fix:'上传确权证明材料，否则无法通过。'},
+    {name:'对外投资无要件',desc:'使用状态"对外投资"下，无相关文件。',fix:'上传合同扫描件或合同照片。'},
+    {name:'其他经营方式无要件',desc:'使用状态"其他经营方式"下，无相关文件。',fix:'上传合同或会议纪要或证明材料。'},
+    {name:'征占无要件',desc:'使用状态"征占"下，无相关文件。',fix:'上传合同或会议纪要或证明材料。'}
+  ]
+};
+const infoData = [
+  {id:1,name:'坑塘',items:[{usage:'已经分包',landType:'养殖水面（坑塘水面）',status:'对外发包',req:'1. 承包合同（需备案）\n2. 承包费缴纳凭证\n3. 现场照片（带水印）\n4. 村集体会议记录'},{usage:'村集体自用',landType:'养殖水面（坑塘水面）',status:'集体自用',req:'1. 村集体使用说明\n2. 现场照片（带水印）\n3. 收益分配方案（如有）'},{usage:'闲置未用',landType:'坑塘水面',status:'闲置',req:'1. 闲置情况说明\n2. 现场照片（带水印）\n3. 未来使用计划'}]},
+  {id:2,name:'宅基地房前屋后自行建设的水泥地',items:[{usage:'村集体同意使用',landType:'宅基地',status:'村民自用',req:'1. 宅基地使用权证\n2. 村集体同意使用证明\n3. 现场照片（带水印）'},{usage:'未经同意自行建设',landType:'宅基地',status:'违规占用',req:'1. 违规情况说明\n2. 整改通知书\n3. 整改后照片'}]},
+  {id:3,name:'宅基地房前屋后自留林地',items:[{usage:'村民自行种植',landType:'林地',status:'村民自留林地',req:'1. 林地使用说明\n2. 现场照片（带水印）\n3. 林权证（如有）'},{usage:'村集体统一管理',landType:'林地',status:'集体林地',req:'1. 集体林地证明\n2. 现场照片（带水印）'}]},
+  {id:4,name:'宅基地房前屋后自留菜地',items:[{usage:'未硬化',landType:'其他农用地',status:'村民自留菜地',req:'1. 菜地使用说明\n2. 现场照片（带水印）\n3. 种植情况说明'}]},
+  {id:5,name:'耕地',items:[{usage:'分包给个人无承包经营权证',landType:'耕地',status:'无争议未确权分地',req:'1. 分包协议\n2. 村集体证明\n3. 现场照片（带水印）\n4. 无争议承诺书'},{usage:'有承包经营权证',landType:'耕地',status:'已确权承包地',req:'1. 土地承包经营权证\n2. 现场照片（带水印）'},{usage:'村集体统一经营',landType:'耕地',status:'集体经营',req:'1. 集体经营方案\n2. 村民会议记录\n3. 现场照片（带水印）'}]},
+  {id:6,name:'村庄居住区水泥道路',items:[{usage:'已硬化',landType:'公共管理与公共服务用地',status:'集体—自用公共性',req:'1. 道路建设审批文件\n2. 现场照片（带水印）\n3. 维护管理说明'}]},
+  {id:7,name:'耕地间的水泥道路',items:[{usage:'已硬化',landType:'交通运输用地和水工建筑用地',status:'田间硬化路面',req:'1. 道路建设审批文件\n2. 现场照片（带水印）\n3. 产权归属说明'}]},
+  {id:8,name:'耕地间的土路',items:[{usage:'未硬化',landType:'交通运输用地',status:'田间土路',req:'1. 道路使用说明\n2. 现场照片（带水印）\n3. 产权归属说明'}]},
+  {id:9,name:'园地',items:[{usage:'分包给个人经营',landType:'园地',status:'对外发包',req:'1. 承包合同\n2. 现场照片（带水印）\n3. 承包费缴纳凭证'},{usage:'村集体经营',landType:'园地',status:'集体经营',req:'1. 经营方案\n2. 现场照片（带水印）'}]},
+  {id:10,name:'林地',items:[{usage:'分包给个人',landType:'林地',status:'对外发包',req:'1. 林地承包合同\n2. 林权证\n3. 现场照片（带水印）'},{usage:'村集体公益林',landType:'林地',status:'集体公益林',req:'1. 公益林界定文件\n2. 现场照片（带水印）\n3. 管护协议'}]},
+  {id:11,name:'草地',items:[{usage:'天然牧草地',landType:'草地',status:'集体自用',req:'1. 草地使用说明\n2. 现场照片（带水印）'}]},
+  {id:12,name:'工业用地',items:[{usage:'已建设厂房',landType:'工矿仓储用地',status:'对外发包',req:'1. 建设用地审批文件\n2. 承包/租赁合同\n3. 现场照片（带水印）'},{usage:'闲置未建',landType:'工矿仓储用地',status:'闲置',req:'1. 建设用地审批文件\n2. 闲置情况说明\n3. 现场照片（带水印）'}]},
+  {id:13,name:'光伏项目用地',items:[{usage:'光伏电站建设',landType:'耕地/园地/林地',status:'对外发包',req:'1. 光伏项目审批文件\n2. 土地租赁合同\n3. 现场照片（带水印）\n4. 林地使用审核（如涉及）'}]},
+  {id:14,name:'养殖场用地',items:[{usage:'畜禽养殖',landType:'设施农用地',status:'对外发包',req:'1. 设施农用地备案文件\n2. 承包合同\n3. 现场照片（带水印）\n4. 环保审批文件'}]},
+  {id:15,name:'废弃工矿用地',items:[{usage:'已废弃',landType:'工矿仓储用地',status:'闲置',req:'1. 废弃情况说明\n2. 现场照片（带水印）\n3. 复垦计划（如有）'}]},
+  {id:16,name:'未利用地',items:[{usage:'裸土地/裸岩石砾地',landType:'未利用地',status:'集体自用',req:'1. 未利用地认定说明\n2. 现场照片（带水印）'}]}
+];
+
+// ===== 页面导航 =====
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function switchTab(el,tabId){
+  el.parentElement.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  el.closest('.section').querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+function toggleCollapse(el){
+  const body=el.nextElementSibling;
+  const arrow=el.querySelector('.collapse-arrow');
+  body.classList.toggle('show');
+  arrow.classList.toggle('open');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1500);
+}
+
+// ===== 渲染内容 =====
+function renderInfo(){
+  // 16种情况
+  let html='';
+  infoData.forEach(g=>{
+    html+=`<div class="info-group"><div class="info-group-title">${g.name}（${g.items.length}种）</div>`;
+    g.items.forEach(it=>{
+      html+=`<div class="info-item"><div class="info-item-label">使用情况</div><div class="info-item-value">${it.usage}</div>`;
+      html+=`<div class="info-item-label" style="margin-top:6px">地类现状</div><div class="info-item-value">${it.landType}</div>`;
+      html+=`<div class="info-item-label" style="margin-top:6px">使用状态</div><div class="info-item-value">${it.status}</div>`;
+      html+=`<div class="info-item-label" style="margin-top:6px">上传要件</div><div class="info-item-req">${it.req}</div></div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('tab-info').innerHTML=html;
+  // 地类现状
+  html='';
+  landTypeDefs.forEach(d=>{
+    const catClass=d.category==='建设用地'?'build':(d.category==='未利用地'?'unused':'');
+    html+=`<div class="def-item"><span class="def-name">${d.name}</span><span class="def-cat ${catClass}">${d.category}</span><div class="def-text">${d.def}</div></div>`;
+  });
+  document.getElementById('tab-land').innerHTML=html;
+  // 使用状态
+  html='';
+  usageStatusDefs.forEach(d=>{
+    html+=`<div class="def-item"><span class="def-name">${d.name}</span>`;
+    if(d.right)html+=`<span class="def-cat">${d.right}</span>`;
+    if(d.asset)html+=`<span class="def-cat build">${d.asset}</span>`;
+    html+=`<div class="def-text">${d.def}</div></div>`;
+  });
+  document.getElementById('tab-usage').innerHTML=html;
+}
+function renderRequirement(){
+  let html='';
+  requirementRules.forEach(r=>{
+    html+=`<div class="req-item"><div class="req-status">${r.status}</div><div class="req-flow">${r.flow}</div></div>`;
+  });
+  document.getElementById('req-list').innerHTML=html;
+}
+function renderProblem(){
+  let html='';
+  html+='<div class="prob-section"><div class="prob-section-title">使用不规范（5类）</div>';
+  problemRules.useProblems.forEach(p=>{
+    html+=`<div class="prob-item"><div class="prob-name">${p.name}</div><div class="prob-desc">${p.desc}</div><div class="prob-fix">整改：${p.fix}</div></div>`;
+  });
+  html+='</div>';
+  html+='<div class="prob-section"><div class="prob-section-title">程序不规范（3类）</div>';
+  problemRules.procedureProblems.forEach(p=>{
+    html+=`<div class="prob-item"><div class="prob-name">${p.name}</div><div class="prob-desc">${p.desc}</div><div class="prob-fix">整改：${p.fix}</div></div>`;
+  });
+  html+='</div>';
+  html+='<div class="prob-section"><div class="prob-section-title">填报不规范（16类）</div>';
+  problemRules.fillProblems.forEach(p=>{
+    html+=`<div class="prob-item"><div class="prob-name">${p.name}</div><div class="prob-desc">${p.desc}</div><div class="prob-fix">整改：${p.fix}</div></div>`;
+  });
+  html+='</div>';
+  document.getElementById('prob-list').innerHTML=html;
+}
+function renderMaterial(){
+  let html='';
+  prepareMaterials.forEach((m,i)=>{
+    html+=`<div class="card"><div class="card-title">${i+1}. ${m.type}</div><div class="card-desc">${m.note}</div></div>`;
+  });
+  document.getElementById('mat-list').innerHTML=html;
+}
+
+// ===== 拍照功能 =====
+let photos=[];
+let recentNos=[];
+
+function loadPhotos(){
+  try{
+    const saved=localStorage.getItem('proofPhotos_h5');
+    if(saved)photos=JSON.parse(saved);
+    const recent=localStorage.getItem('recentNos_h5');
+    if(recent)recentNos=JSON.parse(recent);
+  }catch(e){}
+  renderPhotos();
+  renderRecent();
+}
+function savePhotos(){
+  try{
+    localStorage.setItem('proofPhotos_h5',JSON.stringify(photos));
+    localStorage.setItem('recentNos_h5',JSON.stringify(recentNos));
+  }catch(e){}
+}
+function takePhoto(){
+  const no=document.getElementById('cam-input').value.trim();
+  if(!no){showToast('请输入编号');return;}
+  document.getElementById('cam-file').click();
+}
+function chooseFromAlbum(){
+  const no=document.getElementById('cam-input').value.trim();
+  if(!no){showToast('请输入编号');return;}
+  document.getElementById('album-file').click();
+}
+function onPhotoSelected(e){
+  const no=document.getElementById('cam-input').value.trim();
+  const file=e.target.files[0];
+  if(file&&no)savePhotoFile(file,no);
+  e.target.value='';
+}
+function onAlbumSelected(e){
+  const no=document.getElementById('cam-input').value.trim();
+  const files=e.target.files;
+  if(files.length>0&&no){
+    // 多文件时用编号+序号
+    if(files.length===1){
+      savePhotoFile(files[0],no);
+    }else{
+      for(let i=0;i<files.length;i++){
+        savePhotoFile(files[i],no+'_'+(i+1));
+      }
+    }
+  }
+  e.target.value='';
+}
+function savePhotoFile(file,no){
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const photoName=no+'.jpg';
+    // 检查重名
+    const existIdx=photos.findIndex(p=>p.name===photoName);
+    if(existIdx>-1){
+      if(!confirm('编号"'+no+'"已拍过照片，是否覆盖？'))return;
+      photos.splice(existIdx,1);
+    }
+    photos.unshift({name:photoName,data:ev.target.result,no:no,time:new Date().toLocaleString()});
+    recentNos=recentNos.filter(n=>n!==no);
+    recentNos.unshift(no);
+    if(recentNos.length>10)recentNos=recentNos.slice(0,10);
+    document.getElementById('cam-input').value='';
+    savePhotos();renderPhotos();renderRecent();
+    showToast('已保存：'+photoName);
+  };
+  reader.readAsDataURL(file);
+}
+function renderPhotos(){
+  const grid=document.getElementById('photo-grid');
+  const section=document.getElementById('photo-section');
+  const empty=document.getElementById('empty-tip');
+  document.getElementById('photo-count').textContent=photos.length;
+  if(photos.length===0){section.style.display='none';empty.style.display='block';return;}
+  section.style.display='block';empty.style.display='none';
+  let html='';
+  photos.forEach((p,i)=>{
+    html+=`<div class="photo-grid-item"><img class="photo-grid-thumb" src="${p.data}" onclick="previewPhoto(${i})"><div class="photo-grid-name">${p.name}</div><div class="photo-grid-actions"><span class="grid-action save" onclick="downloadOne(${i})">下载</span><span class="grid-action del" onclick="deletePhoto(${i})">删</span></div></div>`;
+  });
+  grid.innerHTML=html;
+}
+function renderRecent(){
+  const sec=document.getElementById('recent-section');
+  const tags=document.getElementById('recent-tags');
+  if(recentNos.length===0){sec.style.display='none';return;}
+  sec.style.display='block';
+  tags.innerHTML=recentNos.map(n=>`<span class="recent-tag" onclick="useRecent('${n}')">${n}</span>`).join('');
+}
+function useRecent(no){document.getElementById('cam-input').value=no;document.getElementById('cam-input').focus();}
+function previewPhoto(i){
+  // 简单预览：新窗口打开
+  const w=window.open('');
+  w.document.write('<img src="'+photos[i].data+'" style="max-width:100%">');
+}
+function downloadOne(i){
+  const p=photos[i];
+  const a=document.createElement('a');
+  a.href=p.data;a.download=p.name;a.click();
+}
+function deletePhoto(i){
+  if(!confirm('删除 '+photos[i].name+'？'))return;
+  photos.splice(i,1);savePhotos();renderPhotos();
+}
+function clearAll(){
+  if(!confirm('清空所有照片？'))return;
+  photos=[];savePhotos();renderPhotos();
+}
+function saveAllToAlbum(){
+  if(photos.length===0){showToast('暂无照片');return;}
+  photos.forEach((p,i)=>{
+    setTimeout(()=>{
+      const a=document.createElement('a');
+      a.href=p.data;a.download=p.name;a.click();
+    },i*300);
+  });
+  showToast('开始下载'+photos.length+'张');
+}
+async function packageZip(){
+  if(photos.length===0){showToast('暂无照片');return;}
+  showToast('打包中...');
+  try{
+    const zip=new JSZip();
+    for(const p of photos){
+      // dataURL转blob
+      const res=await fetch(p.data);
+      const blob=await res.blob();
+      zip.file(p.name,blob);
+    }
+    const content=await zip.generateAsync({type:'blob',compression:'STORE'});
+    const url=URL.createObjectURL(content);
+    const a=document.createElement('a');
+    const zipName='证明材料_'+photos.length+'张_'+Date.now()+'.zip';
+    a.href=url;a.download=zipName;a.click();
+    URL.revokeObjectURL(url);
+    showToast('打包完成：'+zipName);
+  }catch(e){
+    alert('打包失败：'+e.message);
+  }
+}
+
+// ===== 联系功能 =====
+function callPhone(){
+  if(confirm('拨打 18838583336？'))window.location.href='tel:18838583336';
+}
+function copyWechat(){
+  const ta=document.createElement('textarea');
+  ta.value='18838583336';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showToast('微信号已复制');}catch(e){}
+  document.body.removeChild(ta);
+}
+function previewQR(){window.open('https://aka.doubaocdn.com/s/SpVIVsXqI1');}
+
+// ===== 初始化 =====
+renderInfo();renderRequirement();renderProblem();renderMaterial();loadPhotos();
+</script>
+</body>
+</html>
